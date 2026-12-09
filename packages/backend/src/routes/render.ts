@@ -33,7 +33,7 @@ router.post('/', (req, res, next) => {
 });
 
 // POST /api/render/mjml - Mailkompatibel HTML via MJML
-router.post('/mjml', (req, res, next) => {
+router.post('/mjml', async (req, res, next) => {
   try {
     const { blocks, settings, channel } = req.body as {
       blocks: Block[];
@@ -51,7 +51,7 @@ router.post('/mjml', (req, res, next) => {
       return;
     }
 
-    const result = buildMjml(blocks, settings, channel);
+    const result = await buildMjml(blocks, settings, channel);
 
     if (result.errors.length > 0) {
       console.warn('MJML-varningar:', result.errors);

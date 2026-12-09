@@ -26,11 +26,11 @@ interface BuildResult {
  * Proffskanalen ('proffs') renderas med jabs.se-uttrycket; övriga kanaler
  * behåller den klassiska layouten.
  */
-export function buildMjml(
+export async function buildMjml(
   blocks: Block[],
   settings: NewsletterSettings,
   channel?: string
-): BuildResult {
+): Promise<BuildResult> {
   const variant = themeVariant(channel);
   const jt = variant === 'jabs' ? jabsTheme(settings) : null;
 
@@ -76,7 +76,8 @@ export function buildMjml(
     </mjml>
   `;
 
-  const result = mjml(mjmlDocument, {
+  // mjml 5 är asynkront
+  const result = await mjml(mjmlDocument, {
     validationLevel: 'soft',
     minify: false,
   });
