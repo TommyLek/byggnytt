@@ -1,24 +1,16 @@
 import { Router, Request, Response } from 'express';
+import { dbQuery } from '../services/tron-client.js';
 
 const router = Router();
 
-const QUERY_API = process.env.QUERY_API_URL || 'http://192.168.62.15:5100';
 const WEBSHOP_IMAGE_BASE =
   process.env.WEBSHOP_IMAGE_BASE || 'https://www.jabs.se/image/';
 const WEBSHOP_PRODUCT_BASE =
   process.env.WEBSHOP_PRODUCT_BASE || 'https://www.jabs.se/';
 
-async function queryWebshop(sql: string): Promise<{ columns: string[]; rows: Record<string, unknown>[] }> {
-  const res = await fetch(`${QUERY_API}/api/v1/query`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ source: 'webshop', sql }),
-  });
-  if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: 'Query failed' }));
-    throw new Error(err.error || `QueryService HTTP ${res.status}`);
-  }
-  return res.json();
+// Webshoppens databas via tron-data (se services/tron-client.ts).
+function queryWebshop(sql: string) {
+  return dbQuery('webshop', sql);
 }
 
 // GET /api/product-lookup/:sku
