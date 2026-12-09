@@ -13,10 +13,13 @@ export async function generatePdf(html: string): Promise<Buffer> {
   try {
     const page = await browser.newPage();
 
+    // Puppeteer 26: setContent väntar bara på 'load' (bilder och stilmallar).
+    // Vänta sedan in webbtypsnitten innan PDF:en skapas.
     await page.setContent(html, {
-      waitUntil: 'networkidle0',
+      waitUntil: 'load',
       timeout: 15000,
     });
+    await page.evaluate(() => document.fonts.ready);
 
     const pdf = await page.pdf({
       format: 'A4',
