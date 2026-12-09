@@ -3,6 +3,10 @@ import { readFile, writeFile, unlink, stat } from 'fs/promises';
 import { join, parse } from 'path';
 import { MAX_IMAGE_WIDTH } from '@byggnytt/shared';
 
+// sharps filcache håller lästa bilder öppna, och på Windows går de då inte
+// att radera (EBUSY). Bilderna läses bara en gång, så cachen ger inget här.
+sharp.cache(false);
+
 interface ProcessedImage {
   filename: string;
   width: number;
